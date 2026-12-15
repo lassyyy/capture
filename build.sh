@@ -18,7 +18,7 @@ rm -rf build
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/obj
 
 for arch in arm64 x86_64; do
-  echo "Compiling $arch…"
+  echo "Compiling ${arch}…"
   xcrun swiftc \
     -O -whole-module-optimization \
     -swift-version 5 \
