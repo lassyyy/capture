@@ -23,6 +23,8 @@ jobs:
             # Surface compiler errors as annotations (GitHub shows at most 10 per step).
             grep -E ': error: ' build.log | sort -u | head -10 \
               | sed -E 's#^.*/(Sources/[^:]+):([0-9]+):([0-9]+): error: (.*)#::error file=\1,line=\2,col=\3::\4#'
+            # Anything else (linker, script): post the last lines of output.
+            grep -qE ': error: ' build.log || tail -n 10 build.log | sed 's/^/::error::/'
             exit 1
           }
       - name: Check bundle
