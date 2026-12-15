@@ -127,6 +127,7 @@ struct InputMenuItems: View {
     var body: some View {
         VideoInputPicker(player: player)
         AudioInputPicker(player: player)
+        AudioOutputPicker(player: player)
     }
 }
 
@@ -141,6 +142,8 @@ struct VideoInputPicker: View {
                 get: { player.videoDevice?.uniqueID ?? "" },
                 set: { player.selectVideo(id: $0) })
             ) {
+                // A selection with no matching tag shows every item in the "mixed" state.
+                if player.videoDevice == nil { Text("None").tag("") }
                 ForEach(player.videoDevices, id: \.uniqueID) { Text($0.localizedName).tag($0.uniqueID) }
             }
             .pickerStyle(.inline)
@@ -230,7 +233,7 @@ struct PlaceholderView: View {
             Message(title: "Waiting for videoâ€¦")
         case .noSignal:
             Message(symbol: "display", title: "No signal",
-                    detail: "Make sure the source is turned on and its HDMI cable is connected.")
+                    detail: "Make sure the source is on and its HDMI cable is connected. PlayStation consoles also need HDCP turned off in Settings › System › HDMI.")
         case .unavailable(let name):
             Message(symbol: "video.slash", title: "Canâ€™t open \(name)",
                     detail: "It may be in use by another app.") {
