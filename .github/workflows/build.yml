@@ -22,7 +22,7 @@ jobs:
           bash build.sh 2>&1 | tee build.log || {
             # Surface compiler errors as annotations (GitHub shows at most 10 per step).
             grep -E ': error: ' build.log | sort -u | head -10 \
-              | sed -E 's#^.*/(Sources/[^:]+):([0-9]+):([0-9]+): error: (.*)#::error file=\1,line=\2,col=\3::\4#' || true
+              | sed -E 's#^(.*/)?(Sources/[^:]+):([0-9]+):([0-9]+): error: (.*)#::error file=\2,line=\3,col=\4::\5#' -e '/^::error/!s/^/::error::/' || true
             # Anything else (linker, script): post the last lines of output.
             grep -qE ': error: ' build.log || tail -n 10 build.log | sed 's/^/::error::/'
             exit 1
