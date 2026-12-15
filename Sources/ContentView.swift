@@ -291,7 +291,7 @@ struct StatsView: View {
             InfoRow(label: "Source", value: s.width > 0 ? "\(s.width) Ã— \(s.height)" : "â€”"),
             InfoRow(label: "Pixel format", value: s.pixelFormat != 0 ? CaptureMode.formatName(s.pixelFormat) : "â€”"),
             InfoRow(label: "Device rate", value: player.activeMode.map { "\($0.rateName) fps" } ?? "â€”"),
-            InfoRow(label: "Displayed", value: String(format: "%.1f fps", s.captureFPS)),
+            InfoRow(label: "Sent to display", value: String(format: "%.1f fps", s.captureFPS)),
             InfoRow(label: "Dropped", value: "\(s.droppedTotal)"),
             InfoRow(label: "Capture to app", value: s.deliveryMs.map { String(format: "%.1f ms", $0) } ?? "â€”"),
             InfoRow(label: "App processing", value: s.processingMs.map { String(format: "%.2f ms", $0) } ?? "â€”"),

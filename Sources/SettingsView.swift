@@ -29,6 +29,7 @@ private struct GeneralSettings: View {
                     Toggle("Open in full screen", isOn: $openInFullScreen)
                     Toggle("Keep window on top", isOn: $player.keepOnTop)
                     Toggle("Remember window size and position", isOn: $rememberFrame)
+                    Note("Changes to this take effect the next time you open Capture.")
                 }
             }
             LabeledContent("Display:") {

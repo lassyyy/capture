@@ -233,6 +233,7 @@ final class Player: ObservableObject {
     }
 
     func retry() {
+        retries = 0
         if let device = videoDevice { startVideo(device) }
     }
 
@@ -340,6 +341,9 @@ final class Player: ObservableObject {
             selectAudio(device, remember: false)
         } else if let paired = DeviceCatalog.pairedAudio(for: video, in: audioDevices) {
             selectAudio(paired, remember: false)
+        } else {
+            // Don't leave the previous input's audio playing under this picture.
+            selectAudio(nil, remember: false)
         }
     }
 

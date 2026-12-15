@@ -34,7 +34,8 @@ final class VideoCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
     private let output = AVCaptureVideoDataOutput()
     private var input: AVCaptureDeviceInput?
     private let renderer: AVSampleBufferVideoRenderer
-    private let hostClock = CMClockGetHostTimeClock()
+    /// The clock frame timestamps are on. Guarded by `lock`.
+    private var clock = CMClockGetHostTimeClock()
 
     private let lock = NSLock()
     private var counters = Snapshot()
@@ -97,6 +98,10 @@ final class VideoCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
         try rebuildGraph(for: device)
 
         if !session.isRunning { session.startRunning() }
+        let syncClock = session.synchronizationClock ?? CMClockGetHostTimeClock()
+        lock.lock()
+        clock = syncClock
+        lock.unlock()
         if let target, device.activeFormat != target.format { apply(target, to: device) }
         logger.info("Video running: \(device.localizedName, privacy: .public) \(mode?.shortName ?? "default", privacy: .public)")
     }
@@ -149,9 +154,12 @@ final class VideoCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         let started = CACurrentMediaTime()
-        // Capture timestamps are on the host clock, so this is the time from the frame's
-        // capture timestamp to it reaching the app. It excludes the card's and the display's own latency.
-        let delivery = CMTimeGetSeconds(CMTimeSubtract(CMClockGetTime(hostClock),
+        // Time from the frame's capture timestamp to it reaching the app, on the session's own clock.
+        // It excludes the card's and the display's own latency.
+        lock.lock()
+        let clock = self.clock
+        lock.unlock()
+        let delivery = CMTimeGetSeconds(CMTimeSubtract(CMClockGetTime(clock),
                                                        CMSampleBufferGetPresentationTimeStamp(sampleBuffer)))
         markDisplayImmediately(sampleBuffer)
 

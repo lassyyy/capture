@@ -111,7 +111,7 @@ enum DeviceCatalog {
     /// USB audio device on the same port, so match on the USB location ID first, then on name.
     /// Never returns a built-in microphone.
     static func pairedAudio(for video: AVCaptureDevice, in audio: [AVCaptureDevice]) -> AVCaptureDevice? {
-        let candidates = audio.filter { !isBuiltIn($0) }
+        let candidates = audio.filter { !isBuiltIn($0) && !$0.localizedName.isEmpty }
         if let location = usbLocation(video.uniqueID) {
             if let match = candidates.first(where: { $0.uniqueID.lowercased().contains(location) }) { return match }
         }

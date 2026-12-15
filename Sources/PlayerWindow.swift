@@ -107,8 +107,13 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
 
     override func showWindow(_ sender: Any?) {
         super.showWindow(sender)
-        if UserDefaults.standard.bool(forKey: "openInFullScreen"), let window, !chrome.isFullScreen {
-            window.toggleFullScreen(nil)
+        guard UserDefaults.standard.bool(forKey: "openInFullScreen") else { return }
+        // Wait a turn: AppKit can ignore a full-screen request made as the window first appears.
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, let window = self.window, !self.chrome.isFullScreen else { return }
+                window.toggleFullScreen(nil)
+            }
         }
     }
 
@@ -191,7 +196,7 @@ final class PlayerWindowController: NSWindowController, NSWindowDelegate {
                 return self.handleKey(event)
             }
         }
-        monitors = [mouse as Any, keys as Any]
+        monitors = [mouse, keys].compactMap { $0 }
     }
 
     func revealControls() {

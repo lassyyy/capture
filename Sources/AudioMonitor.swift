@@ -14,8 +14,9 @@ final class AudioMonitor {
     init() {
         preview.volume = 0
         if session.canAddOutput(preview) { session.addOutput(preview) }
-        NotificationCenter.default.addObserver(forName: .AVCaptureSessionRuntimeError, object: session, queue: nil) { note in
+        NotificationCenter.default.addObserver(forName: .AVCaptureSessionRuntimeError, object: session, queue: nil) { [weak self] note in
             logger.error("Audio session runtime error: \(String(describing: note.userInfo?[AVCaptureSessionErrorKey]), privacy: .public)")
+            self?.restartAfterError()
         }
     }
 
@@ -36,6 +37,13 @@ final class AudioMonitor {
             preview.outputDeviceUniqueID = outputUID
             preview.volume = volume
             session.commitConfiguration()
+            if input != nil, !session.isRunning { session.startRunning() }
+        }
+    }
+
+    /// One restart attempt a second after an error, so a brief glitch doesn't leave audio off.
+    private func restartAfterError() {
+        queue.asyncAfter(deadline: .now() + 1) { [self] in
             if input != nil, !session.isRunning { session.startRunning() }
         }
     }

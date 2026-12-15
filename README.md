@@ -61,7 +61,7 @@ An app downloaded from Actions is quarantined. After unzipping, run `xattr -dr c
 **Audio pairing:** a capture card's audio device is matched by USB location (from the video device's ID), then by name. A built-in microphone is never chosen automatically.
 
 **Statistics (off by default):**
-- *Displayed*: frames actually handed to the display.
+- *Sent to display*: frames handed to the display layer each second.
 - *Dropped*: frames discarded by the capture output or by the app.
 - *Capture to app*: time from each frame's capture timestamp to its arrival in the app.
 - *App processing*: time the app spends per frame.
