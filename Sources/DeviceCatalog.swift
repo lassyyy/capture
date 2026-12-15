@@ -181,7 +181,7 @@ enum DeviceCatalog {
         case UInt32(kAudioDeviceTransportTypeUSB): return "USB"
         case UInt32(kAudioDeviceTransportTypeBuiltIn): return "Built-in"
         case UInt32(kAudioDeviceTransportTypeThunderbolt): return "Thunderbolt"
-        case UInt32(kAudioDeviceTransportTypePCIExpress): return "PCI Express"
+        case UInt32(kAudioDeviceTransportTypePCI): return "PCI"
         case UInt32(kAudioDeviceTransportTypeBluetooth), UInt32(kAudioDeviceTransportTypeBluetoothLE): return "Bluetooth"
         case UInt32(kAudioDeviceTransportTypeHDMI): return "HDMI"
         case UInt32(kAudioDeviceTransportTypeDisplayPort): return "DisplayPort"
