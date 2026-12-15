@@ -1,0 +1,29 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # macos-15: Xcode 16 SDK (pre-Liquid Glass fallback path).
+        # macos-26: Xcode 26 SDK (Liquid Glass path).
+        runner: [macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: bash build.sh
+      - name: Check bundle
+        run: |
+          lipo -archs build/Capture.app/Contents/MacOS/Capture
+          codesign -dv build/Capture.app 2>&1 | head -n 5
+      - name: Zip
+        run: ditto -c -k --keepParent build/Capture.app Capture.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Capture-${{ matrix.runner }}
+          path: Capture.zip
